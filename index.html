@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D模型搜索</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #111;
+    color: white;
+    text-align: center;
+    padding: 10px;
+}
+
+input {
+    width: 60%;
+    padding: 10px;
+}
+
+button {
+    padding: 10px;
+}
+
+#results {
+    margin-top: 20px;
+}
+
+iframe {
+    width: 100%;
+    height: 300px;
+    margin-top: 15px;
+    border: none;
+}
+</style>
+</head>
+
+<body>
+
+<h2>🔍 3D模型搜索</h2>
+
+<input id="search" placeholder="输入关键词 (car / robot)">
+<button onclick="search()">搜索</button>
+
+<div id="results"></div>
+
+<script>
+async function search() {
+    let query = document.getElementById("search").value;
+    let resultsDiv = document.getElementById("results");
+
+    resultsDiv.innerHTML = "加载中...";
+
+    try {
+        let res = await fetch(
+            "https://api.sketchfab.com/v3/search?type=models&q=" + query
+        );
+
+        let data = await res.json();
+
+        resultsDiv.innerHTML = "";
+
+        data.results.slice(0, 5).forEach(item => {
+            let iframe = document.createElement("iframe");
+            iframe.src = "https://sketchfab.com/models/" + item.uid + "/embed";
+            resultsDiv.appendChild(iframe);
+        });
+
+    } catch (e) {
+        resultsDiv.innerHTML = "加载失败";
+    }
+}
+</script>
+
+</body>
+</html>
